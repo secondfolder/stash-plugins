@@ -37,6 +37,30 @@ Plugins can then be installed from the new **lewd.toys (stable)** section.
 Once installed plugins can be 
 updated or uninstalled from the **Installed Plugins** section.
 
+### Development channel
+
+The development channel has pre-release versions of plugins, for trying out changes before they reach the stable channel.
+Expect the occasional bug. When a plugin has no pre-release newer than its stable version, both channels have the same
+version.
+
+To use it, add another source with the following details:
+
+**Name:**
+```
+lewd.toys (develop)
+```
+**Source URL:**
+```
+https://stashplugins.lewd.toys/develop/index.yml
+```
+**Local Path:**
+```
+lewd.toys/develop
+```
+
+**Only install a plugin from one channel at a time.** Stash loads just one copy of a plugin, so to switch channels
+uninstall the plugin from the **Installed Plugins** section first, then install it from the other channel's section.
+
 ### Installing manually
 
 By default, Stash looks for plugin configurations in the plugins sub-directory of the directory where the stash config.yml is read. This will either be the `%USERPROFILE%\.stash\plugins` on Windows or `/root/.stash/plugins` on Unix systems (Mac, Linux, etc.) or the current working directory.

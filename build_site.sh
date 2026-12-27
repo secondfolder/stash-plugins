@@ -12,8 +12,8 @@ set -e
 #
 # Arguments:
 #   $1 - The directory to output to (default: _site)
-#   $2 - The channel to build: "stable" uses each repo's latest release, "develop" uses each repo's newest release
-#        including pre-releases (default: stable)
+#   $2 - The channel to build: "stable" uses each repo's latest release, "develop" uses each repo's release
+#        with the highest version, including pre-releases (default: stable)
 
 outdir="${1:-_site}"
 channel="${2:-stable}"
@@ -28,13 +28,25 @@ cd "$(dirname "$0")"
 tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT
 
+# jq filter to get the release with the highest semantic version. The newest release isn't always the right one: a fix to
+# stable (e.g. v3.8.2) can be released after a pre-release of the next version (e.g. v3.9.0-dev.1), and Stash, which only
+# compares dates, would offer it as an update. As in semver, a pre-release sorts before the version it leads up to, and
+# numeric identifiers sort numerically and before textual ones (which is how jq sorts numbers and strings).
+highestVersion='
+    def identifiers: split(".") | map(tonumber? // .);
+    def precedence:
+        ltrimstr("v") | split("+")[0] | split("-")
+        | [(.[0] | identifiers), length == 1, (.[1:] | join("-") | identifiers)];
+    map(select(.draft | not)) | max_by(.tag_name | precedence)
+'
+
 addPlugin()
 {
     repo=$1
 
     case "$channel" in
         stable) release=$(gh api "repos/$repo/releases/latest") ;;
-        develop) release=$(gh api "repos/$repo/releases" --jq '[.[] | select(.draft | not)][0]') ;;
+        develop) release=$(gh api "repos/$repo/releases?per_page=100" | jq "$highestVersion") ;;
         *) echo "Error: unknown channel $channel" >&2; exit 1 ;;
     esac
 
