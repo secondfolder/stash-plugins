@@ -3,7 +3,8 @@ set -e
 
 # Builds the plugin repository's index.yml, which is what Stash reads to list the available plugins.
 #
-# The plugins are listed in plugins.txt as the GitHub repos they're released from. Each plugin's entry is generated from
+# The plugins are listed in plugins.txt as the GitHub repos they're released from, optionally followed by the only
+# channel to offer them in. Each plugin's entry is generated from
 # a release of its repo, which must have a single zip asset containing the plugin's files with its <plugin_id>.yml at
 # the root. Stash downloads the zip straight from the release, so GitHub tracks how many times each version is
 # downloaded.
@@ -112,6 +113,13 @@ getField()
     grep "^$1:" "$tmpdir/plugin.yml" | head -n 1 | cut -d' ' -f2- | sed -e 's/\r//'
 }
 
-for repo in $(grep -v -e '^[[:space:]]*#' plugins.txt); do
-    addPlugin "$repo"
-done
+# Read separately from the commands in addPlugin, which could otherwise use up the rest of the list as their input
+while read -r repo only <&3; do
+    if [ -n "$only" ] && [ "$only" != "stable" ] && [ "$only" != "develop" ]; then
+        echo "Error: unknown channel $only for $repo in plugins.txt" >&2
+        exit 1
+    fi
+    if [ -z "$only" ] || [ "$only" = "$channel" ]; then
+        addPlugin "$repo"
+    fi
+done 3< <(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' plugins.txt)

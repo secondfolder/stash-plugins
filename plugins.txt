@@ -1,2 +1,4 @@
-# The GitHub repos of the plugins in this repository, one per line. See build_site.sh for what their releases need.
+# The GitHub repos of the plugins in this repository, one per line. A channel after one (stable or
+# develop) offers it only there. See build_site.sh for what their releases need.
 secondfolder/stash-tv
+secondfolder/stash-plugin-cardboard-vr develop
